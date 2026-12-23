@@ -1,0 +1,2670 @@
+
+<style id="voltgrid-osm-dark">
+  #map .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%) saturate(80%);
+  }
+  #map .leaflet-marker-pane,
+  #map .leaflet-tooltip-pane {
+    filter: none;
+  }
+</style>
+
+﻿{% extends "base.html" %}
+
+{% block title %}Dashboard - VoltGrid{% endblock %}
+
+{% block head_styles %}
+/* Dashboard Layout */
+.dashboard-container {
+    padding: 40px 0;
+    background-color: var(--cs-bg-primary);
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: var(--cs-card-bg);
+    border-radius: var(--cs-border-radius);
+    box-shadow: var(--cs-shadow);
+    position: sticky;
+    top: 100px;
+    padding: 24px;
+}
+
+.user-profile {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--cs-border-color);
+}
+
+.user-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 16px;
+    border: 3px solid var(--cs-primary-light);
+}
+
+.user-name {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.user-status {
+    display: inline-flex;
+    align-items: center;
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+    font-size: 0.875rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-top: 8px;
+}
+
+.user-status .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--cs-primary);
+    margin-right: 6px;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu-item {
+    margin-bottom: 8px;
+}
+
+.sidebar-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--cs-border-radius-sm);
+    color: var(--cs-text-secondary);
+    text-decoration: none;
+    transition: var(--cs-transition);
+}
+
+.sidebar-menu-link:hover {
+    background-color: var(--cs-bg-primary);
+    color: var(--cs-primary);
+}
+
+.sidebar-menu-link.active {
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+}
+
+.sidebar-menu-link i {
+    font-size: 1.25rem;
+}
+
+/* Dashboard Content */
+.dashboard-card {
+    background-color: var(--cs-card-bg);
+    border-radius: var(--cs-border-radius);
+    box-shadow: var(--cs-shadow);
+    padding: 24px;
+    height: 100%;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+/* Stats Cards */
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.stats-card {
+    padding: 24px;
+    border-radius: var(--cs-border-radius);
+    background-color: var(--cs-card-bg);
+    box-shadow: var(--cs-shadow);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.stats-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--cs-border-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stats-icon.chargers {
+    background-color: var(--cs-primary);
+}
+
+.stats-icon.reservations {
+    background-color: var(--cs-secondary);
+}
+
+.stats-icon.earnings {
+    background-color: var(--cs-accent);
+}
+
+.stats-icon.ratings {
+    background-color: #8e44ad;
+}
+
+.stats-title {
+    font-size: 1rem;
+    color: var(--cs-text-secondary);
+    margin-bottom: 8px;
+}
+
+.stats-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.stats-change {
+    display: flex;
+    align-items: center;
+    font-size: 0.875rem;
+    margin-top: auto;
+}
+
+.stats-change.positive {
+    color: var(--cs-primary);
+}
+
+.stats-change.negative {
+    color: #e74c3c;
+}
+
+.stats-change i {
+    margin-right: 4px;
+}
+
+/* Map Container */
+.map-container {
+    border-radius: var(--cs-border-radius);
+    overflow: hidden;
+    height: 400px;
+    margin-bottom: 32px;
+    box-shadow: var(--cs-shadow);
+}
+
+/* Chargers Table */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.table-container {
+    background-color: var(--cs-card-bg);
+    border-radius: var(--cs-border-radius);
+    box-shadow: var(--cs-shadow);
+    overflow: hidden;
+    margin-bottom: 32px;
+}
+
+.dashboard-table {
+    margin-bottom: 0;
+}
+
+.dashboard-table th {
+    background-color: var(--cs-bg-primary);
+    font-weight: 600;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--cs-border-color);
+}
+
+.dashboard-table td {
+    padding: 16px;
+    vertical-align: middle;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-weight: 500;
+}
+
+.badge-active {
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+}
+
+.badge-inactive {
+    background-color: var(--cs-gray-200);
+    color: var(--cs-gray-800);
+}
+
+.badge-pending {
+    background-color: #fff8e1;
+    color: #f57f17;
+}
+
+.badge-completed {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.badge-canceled {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.table-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Reservation Calendar */
+.calendar-container {
+    background-color: var(--cs-card-bg);
+    border-radius: var(--cs-border-radius);
+    box-shadow: var(--cs-shadow);
+    padding: 24px;
+    margin-bottom: 32px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.calendar-title {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-nav-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--cs-border-radius-sm);
+    background-color: var(--cs-bg-primary);
+    color: var(--cs-text-secondary);
+    border: none;
+    cursor: pointer;
+    transition: var(--cs-transition);
+}
+
+.calendar-nav-btn:hover {
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+}
+
+.calendar-date {
+    font-weight: 600;
+    margin: 0 16px;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+}
+
+.calendar-day {
+    text-align: center;
+    font-weight: 600;
+    padding: 8px;
+    color: var(--cs-text-secondary);
+}
+
+.calendar-date-cell {
+    aspect-ratio: 1/1;
+    border-radius: var(--cs-border-radius-sm);
+    border: 1px solid var(--cs-border-color);
+    padding: 8px;
+    cursor: pointer;
+    transition: var(--cs-transition);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.calendar-date-cell:hover {
+    border-color: var(--cs-primary-light);
+    background-color: var(--cs-bg-primary);
+}
+
+.calendar-date-number {
+    font-size: 0.875rem;
+    margin-bottom: 4px;
+}
+
+.calendar-date-event {
+    font-size: 0.75rem;
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.calendar-date-event.event-secondary {
+    background-color: var(--cs-secondary-light);
+    color: var(--cs-secondary);
+}
+
+.calendar-date-event.event-accent {
+    background-color: #fff8e1;
+    color: #f57f17;
+}
+
+.calendar-date-event-more {
+    font-size: 0.75rem;
+    color: var(--cs-text-secondary);
+    text-align: center;
+}
+
+/* Recent Activity */
+.activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.activity-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--cs-border-color);
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.activity-icon.reservation {
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+}
+
+.activity-icon.payment {
+    background-color: var(--cs-secondary-light);
+    color: var(--cs-secondary);
+}
+
+.activity-icon.rating {
+    background-color: #fff8e1;
+    color: #f57f17;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.activity-time {
+    font-size: 0.875rem;
+    color: var(--cs-text-secondary);
+}
+
+.activity-action {
+    margin-left: auto;
+}
+
+/* Add Charger Modal */
+.charger-modal .modal-header {
+    background-color: var(--cs-primary);
+    color: white;
+    border-radius: var(--cs-border-radius) var(--cs-border-radius) 0 0;
+    padding: 16px 24px;
+}
+
+.charger-modal .modal-title {
+    font-weight: 600;
+}
+
+/* Map Marker */
+.marker-icon {
+    width: 40px;
+    height: 40px;
+    background-color: var(--cs-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.marker-popup {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--cs-card-bg);
+    color: var(--cs-text-primary);
+    border-radius: var(--cs-border-radius-sm);
+    box-shadow: var(--cs-shadow);
+    padding: 16px;
+    width: 250px;
+}
+
+.marker-popup h5 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--cs-text-primary);
+}
+
+.marker-popup p {
+    margin-bottom: 8px;
+    color: var(--cs-text-secondary);
+}
+
+.marker-popup .marker-type {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    background-color: var(--cs-primary-light);
+    color: var(--cs-primary-dark);
+    border-radius: 100px;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.marker-popup .marker-power {
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.marker-popup .marker-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.marker-popup .marker-price {
+    color: var(--cs-primary);
+    font-weight: 700;
+    font-size: 1.125rem;
+    margin: 12px 0;
+}
+
+.marker-popup .marker-availability {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 0.875rem;
+}
+
+.marker-popup .marker-rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    color: var(--cs-accent);
+}
+
+.marker-popup .btn {
+    margin-top: 8px;
+    width: 100%;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+    .sidebar {
+        margin-bottom: 24px;
+        position: static;
+    }
+    
+    .user-profile {
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    
+    .user-avatar {
+        margin-bottom: 0;
+    }
+    
+    .stats-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .stats-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .table-responsive {
+        margin-bottom: 0;
+    }
+}
+{% endblock %}
+
+{% block nav_items %}
+<li class="nav-item">
+    <a class="nav-link" href="{{ url_for('index') }}">
+        <i class="bi bi-house-fill"></i>
+        Home
+    </a>
+</li>
+<li class="nav-item">
+    <a class="nav-link active" href="{{ url_for('dashboard') }}">
+        <i class="bi bi-grid-fill"></i>
+        Dashboard
+    </a>
+</li>
+{% endblock %}
+
+{% block nav_right %}
+<div class="d-flex align-items-center gap-3">
+    <div class="d-none d-md-block">
+        <div class="text-end">
+            <div class="fw-medium">{{ current_user.name }}</div>
+            <div class="text-muted small">{{ current_user.email }}</div>
+        </div>
+    </div>
+    <div class="dropdown">
+        <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle" width="32" height="32">
+            <span class="d-none d-md-inline">Min profil</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Log Out</a></li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Sidebar -->
+            <div class="col-lg-3">
+                <div class="sidebar">
+                    <div class="user-profile">
+                        <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="user-avatar">
+                        <div>
+                            <h5 class="user-name">{{ current_user.name }}</h5>
+                            <div class="text-muted">{{ current_user.email }}</div>
+                            <div class="user-status">
+                                <span class="dot"></span> Aktiv bruger
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-menu-item">
+                            <a href="#dashboard" class="sidebar-menu-link active" data-target="dashboard-section">
+                                <i class="bi bi-grid-fill"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#chargers" class="sidebar-menu-link" data-target="chargers-section">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                                <span>Mine ladestandere</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#reservations" class="sidebar-menu-link" data-target="reservations-section">
+                                <i class="bi bi-calendar-check-fill"></i>
+                                <span>Reservations</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#findchargers" class="sidebar-menu-link" data-target="findchargers-section">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <span>Find ladestandere</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#earnings" class="sidebar-menu-link" data-target="earnings-section">
+                                <i class="bi bi-wallet2"></i>
+                                <span>Indtjening</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#ratings" class="sidebar-menu-link" data-target="ratings-section">
+                                <i class="bi bi-star-fill"></i>
+                                <span>Reviews</span>
+                            </a>
+                        </li>
+                        <hr>
+                        <li class="sidebar-menu-item">
+                            <a href="#settings" class="sidebar-menu-link" data-target="settings-section">
+                                <i class="bi bi-gear-fill"></i>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item">
+                            <a href="#help" class="sidebar-menu-link" data-target="help-section">
+                                <i class="bi bi-question-circle-fill"></i>
+                                <span>Hjaelp & Support</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="dashboard-section active-section">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Dashboard</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addChargerModal">
+                            <i class="bi bi-plus-lg me-2"></i> Tilfoj ladestander
+                        </button>
+                    </div>
+                    
+                    <!-- Stats Cards -->
+                    <div class="stats-cards">
+                        <div class="stats-card">
+                            <div class="stats-icon chargers">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                            </div>
+                            <div class="stats-title">Mine ladestandere</div>
+                            <div class="stats-value">{{ chargers|length }}</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>1 ny denne maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon reservations">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
+                            <div class="stats-title">Reservations</div>
+                            <div class="stats-value">{{ reservations|length }}</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>5 nye denne uge</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon earnings">
+                                <i class="bi bi-cash-coin"></i>
+                            </div>
+                            <div class="stats-title">Indtjening</div>
+                            <div class="stats-value">kr {{ '%0.0f'|format(total_earnings|default(0)) }}</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>15% mere end sidste maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon ratings">
+                                <i class="bi bi-star-fill"></i>
+                            </div>
+                            <div class="stats-title">Gennemsnitlig bedommelse</div>
+                            <div class="stats-value">4.8</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>0.2 hojere end sidste maned</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Map Container -->
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="bi bi-geo-alt-fill text-primary me-2"></i>
+                            Find ladestandere i naerheden
+                        </h2>
+                        <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    
+                    <div class="map-container mb-4" id="map-secondary">
+                        <!-- Map will be loaded here -->
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="bi bi-activity text-primary me-2"></i>
+                            Seneste aktivitet
+                        </h2>
+                        <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    
+                    <div class="dashboard-card mb-4">
+                        <ul class="activity-list">
+                            <li class="activity-item">
+                                <div class="activity-icon reservation">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Ny reservation modtaget</div>
+                                    <div class="activity-description">Karthik R. booked your Benz Circle, Vijayawada charger for 15 Mar, 13:00-15:00.</div>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                                <div class="activity-action">
+                                    <button class="btn btn-sm btn-primary">Godkend</button>
+                                </div>
+                            </li>
+                            <li class="activity-item">
+                                <div class="activity-icon payment">
+                                    <i class="bi bi-cash-coin"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Betaling modtaget</div>
+                                    <div class="activity-description">You received ₹250 for a booking on 12 Mar.</div>
+                                    <div class="activity-time">I gar, 14:32</div>
+                                </div>
+                            </li>
+                            <li class="activity-item">
+                                <div class="activity-icon rating">
+                                    <i class="bi bi-star"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Ny anmeldelse</div>
+                                    <div class="activity-description">Ananya S. rated your charger 5 stars. "Great spot near HITEC City and super easy to use!"</div>
+                                    <div class="activity-time">3 dage siden</div>
+                                </div>
+                            </li>
+                            <li class="activity-item">
+                                <div class="activity-icon reservation">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-title">Reservation gennemfort</div>
+                                    <div class="activity-description">A booking on your Banjara Hills charger has been completed.</div>
+                                    <div class="activity-time">5 dage siden</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Upcoming Reservations Calendar -->
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="bi bi-calendar text-primary me-2"></i>
+                            Kommende reservationer
+                        </h2>
+                    </div>
+                    
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <h3 class="calendar-title">Marts 2025</h3>
+                            <div class="calendar-nav">
+                                <button class="calendar-nav-btn">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <span class="calendar-date">Marts 2025</span>
+                                <button class="calendar-nav-btn">
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="calendar-grid">
+                            <!-- Week days -->
+                            <div class="calendar-day">Man</div>
+                            <div class="calendar-day">Tir</div>
+                            <div class="calendar-day">Ons</div>
+                            <div class="calendar-day">Tor</div>
+                            <div class="calendar-day">Fre</div>
+                            <div class="calendar-day">Lor</div>
+                            <div class="calendar-day">Son</div>
+                            
+                            <!-- Calendar dates - Row 1 -->
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number text-muted">25</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number text-muted">26</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number text-muted">27</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number text-muted">28</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">1</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">2</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">3</div>
+                            </div>
+                            
+                            <!-- Calendar dates - Row 2 -->
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">4</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">5</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">6</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">7</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">8</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">9</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">10</div>
+                            </div>
+                            
+                            <!-- Calendar dates - Row 3 -->
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">11</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">12</div>
+                                <div class="calendar-date-event">Osterbro, 14-16</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">13</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">14</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">15</div>
+                                <div class="calendar-date-event">Amager, 13-15</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">16</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">17</div>
+                            </div>
+                            
+                            <!-- Calendar dates - Row 4 -->
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">18</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">19</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">20</div>
+                                <div class="calendar-date-event">Osterbro, 9-11</div>
+                                <div class="calendar-date-event event-secondary">Amager, 15-17</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">21</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">22</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">23</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">24</div>
+                            </div>
+                            
+                            <!-- Calendar dates - Row 5 -->
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">25</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">26</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">27</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">28</div>
+                                <div class="calendar-date-event event-accent">Osterbro, 12-14</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">29</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">30</div>
+                            </div>
+                            <div class="calendar-date-cell">
+                                <div class="calendar-date-number">31</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Chargers Section -->
+                <section id="chargers-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Mine ladestandere</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addChargerModal">
+                            <i class="bi bi-plus-lg me-2"></i> Tilfoj ladestander
+                        </button>
+                    </div>
+                    
+                    {% if chargers %}
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Navn</th>
+                                        <th>Address</th>
+                                        <th>Type</th>
+                                        <th>Effekt</th>
+                                        <th>Pris</th>
+                                        <th>Status</th>
+                                        <th>Handling</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for charger in chargers %}
+                                    <tr>
+                                        <td>{{ charger.name }}</td>
+                                        <td>{{ charger.address }}</td>
+                                        <td>{{ charger.charger_type }}</td>
+                                        <td>{{ charger.power_output }} kW</td>
+                                        <td>kr {{ '%0.2f'|format(charger.price_per_hour) }}/time</td>
+                                        <td>
+                                            {% if charger.is_active %}
+                                            <span class="badge badge-active">Aktiv</span>
+                                            {% else %}
+                                            <span class="badge badge-inactive">Inaktiv</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="table-actions">
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="dashboard-card text-center py-5">
+                        <img src="{{ url_for('static', filename='images/empty-chargers.svg') }}" alt="No chargers" class="mb-4" style="width: 150px;">
+                        <h3 class="h4 mb-3">Ingen ladestandere endnu</h3>
+                        <p class="text-muted mb-4">You have not added any charging stations yet. Get started sharing your charger and earn extra income.e!</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addChargerModal">
+                            <i class="bi bi-plus-lg me-2"></i> Add Your First Charger
+                        </button>
+                    </div>
+                    {% endif %}
+                </section>
+                
+                <!-- Find Chargers Section -->
+                <section id="findchargers-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Find ladestandere</h1>
+                        <div class="d-flex gap-2">
+                            <div class="input-group">
+                                <input type="text" class="form-control" placeholder="Sog efter omrade eller adresse">
+                                <button class="btn btn-primary">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                            <button class="btn btn-outline-primary">
+                                <i class="bi bi-funnel"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="map-container" id="map">
+                        <!-- Map will be loaded here -->
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="dashboard-card">
+                                <h3 class="h5 mb-3">Central Station Charger</h3>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge badge-active">Type 2</span>
+                                    <span class="fw-bold text-primary">kr 45/time</span>
+                                </div>
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    Bernstorffsgade 16, 1577 Kobenhavn
+                                </p>
+                                <p class="mb-2">
+                                    <i class="bi bi-lightning-charge me-2"></i>
+                                    22 kW
+                                </p>
+                                <p class="mb-3">
+                                    <i class="bi bi-star-fill me-2 text-warning"></i>
+                                    4.5/5 (12 anmeldelser)
+                                </p>
+                                <button class="btn btn-primary w-100">Book nu</button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-4">
+                            <div class="dashboard-card">
+                                <h3 class="h5 mb-3">Norreport Fast Charger</h3>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge badge-active">CCS</span>
+                                    <span class="fw-bold text-primary">kr 95/time</span>
+                                </div>
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    Frederiksborggade 18, 1360 Kobenhavn
+                                </p>
+                                <p class="mb-2">
+                                    <i class="bi bi-lightning-charge me-2"></i>
+                                    150 kW
+                                </p>
+                                <p class="mb-3">
+                                    <i class="bi bi-star-fill me-2 text-warning"></i>
+                                    4.8/5 (24 anmeldelser)
+                                </p>
+                                <button class="btn btn-primary w-100">Book nu</button>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4 mb-4">
+                            <div class="dashboard-card">
+                                <h3 class="h5 mb-3">Osterbro Residential</h3>
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge badge-active">Type 2</span>
+                                    <span class="fw-bold text-primary">kr 32/time</span>
+                                </div>
+                                <p class="mb-2">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    Jagtvej 88, 2100 Kobenhavn
+                                </p>
+                                <p class="mb-2">
+                                    <i class="bi bi-lightning-charge me-2"></i>
+                                    11 kW
+                                </p>
+                                <p class="mb-3">
+                                    <i class="bi bi-star-fill me-2 text-warning"></i>
+                                    4.2/5 (8 anmeldelser)
+                                </p>
+                                <button class="btn btn-primary w-100">Book nu</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Settings Section -->
+                <section id="settings-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Settings</h1>
+                    </div>
+                    
+                    <div class="dashboard-card mb-4">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="nav flex-column nav-pills" id="settings-tab" role="tablist">
+                                    <button class="nav-link active" id="profile-tab" data-bs-toggle="pill" data-bs-target="#profile" type="button" role="tab">
+                                        <i class="bi bi-person me-2"></i>Personlige oplysninger
+                                    </button>
+                                    <button class="nav-link" id="password-tab" data-bs-toggle="pill" data-bs-target="#password" type="button" role="tab">
+                                        <i class="bi bi-shield-lock me-2"></i>Adgangskode
+                                    </button>
+                                    <button class="nav-link" id="payment-tab" data-bs-toggle="pill" data-bs-target="#payment" type="button" role="tab">
+                                        <i class="bi bi-credit-card me-2"></i>Betalingsoplysninger
+                                    </button>
+                                    <button class="nav-link" id="notification-tab" data-bs-toggle="pill" data-bs-target="#notification" type="button" role="tab">
+                                        <i class="bi bi-bell me-2"></i>Notifikationer
+                                    </button>
+                                    <button class="nav-link" id="privacy-tab" data-bs-toggle="pill" data-bs-target="#privacy" type="button" role="tab">
+                                        <i class="bi bi-eye-slash me-2"></i>Privatliv
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="tab-content p-3" id="settings-tabContent">
+                                    <!-- Profile Settings -->
+                                    <div class="tab-pane fade show active" id="profile" role="tabpanel">
+                                        <h4 class="mb-4">Personlige oplysninger</h4>
+                                        <form>
+                                            <div class="mb-3 text-center">
+                                                <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle mb-3" style="width: 120px; height: 120px; border: 3px solid var(--cs-primary-light);">
+                                                <div>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-camera-fill me-2"></i>Skift profilbillede
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <label for="firstName" class="form-label">First Name</label>
+                                                    <input type="text" class="form-control" id="firstName" value="{{ current_user.name.split(' ')[0] }}">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label for="lastName" class="form-label">Last Name</label>
+                                                    <input type="text" class="form-control" id="lastName" value="{{ current_user.name.split(' ')[1] if ' ' in current_user.name else '' }}">
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="email" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="email" value="{{ current_user.email }}">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="phone" class="form-label">Phone Number</label>
+                                                <input type="tel" class="form-control" id="phone" value="+45 12 34 56 78">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="address" class="form-label">Address</label>
+                                                <textarea class="form-control" id="address" rows="3">Osterbrogade 120, 2100 Kobenhavn O</textarea>
+                                            </div>
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary">Save aendringer</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    
+                                    <!-- Password Settings -->
+                                    <div class="tab-pane fade" id="password" role="tabpanel">
+                                        <h4 class="mb-4">Skift adgangskode</h4>
+                                        <form>
+                                            <div class="mb-3">
+                                                <label for="currentPassword" class="form-label">Nuvaerende adgangskode</label>
+                                                <input type="password" class="form-control" id="currentPassword">
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="newPassword" class="form-label">Ny adgangskode</label>
+                                                <input type="password" class="form-control" id="newPassword">
+                                                <div class="form-text">Adgangskoden skal vaere mindst 8 tegn og indeholde bade tal og bogstaver.</div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="confirmPassword" class="form-label">Bekraeft ny adgangskode</label>
+                                                <input type="password" class="form-control" id="confirmPassword">
+                                            </div>
+                                            <div class="text-end">
+                                                <button type="submit" class="btn btn-primary">Opdater adgangskode</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    
+                                    <!-- Payment Settings -->
+                                    <div class="tab-pane fade" id="payment" role="tabpanel">
+                                        <h4 class="mb-4">Betalingsoplysninger</h4>
+                                        <div class="mb-4">
+                                            <h5 class="mb-3">Gemte betalingskort</h5>
+                                            <div class="card mb-3 border">
+                                                <div class="card-body">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <div class="d-flex align-items-center">
+                                                            <i class="bi bi-credit-card-2-front fs-3 me-3 text-primary"></i>
+                                                            <div>
+                                                                <div class="fw-bold">Visa â€¢â€¢â€¢â€¢ 4242</div>
+                                                                <div class="small text-muted">Udlober 03/26</div>
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <span class="badge bg-primary">Standard</span>
+                                                            <button class="btn btn-sm btn-outline-danger ms-2">Fjern</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-outline-primary">
+                                                <i class="bi bi-plus-lg me-2"></i>Tilfoj nyt betalingskort
+                                            </button>
+                                        </div>
+                                        
+                                        <div>
+                                            <h5 class="mb-3">Faktureringsadresse</h5>
+                                            <form>
+                                                <div class="mb-3">
+                                                    <label for="billingName" class="form-label">Fulde navn</label>
+                                                    <input type="text" class="form-control" id="billingName" value="{{ current_user.name }}">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="billingAddress" class="form-label">Address</label>
+                                                    <textarea class="form-control" id="billingAddress" rows="3">Osterbrogade 120, 2100 Kobenhavn O</textarea>
+                                                </div>
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <label for="billingCity" class="form-label">By</label>
+                                                        <input type="text" class="form-control" id="billingCity" value="Kobenhavn">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="billingZip" class="form-label">Postnummer</label>
+                                                        <input type="text" class="form-control" id="billingZip" value="2100">
+                                                    </div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <button type="submit" class="btn btn-primary">Save aendringer</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Notification Settings -->
+                                    <div class="tab-pane fade" id="notification" role="tabpanel">
+                                        <h4 class="mb-4">Notifikationsindstillinger</h4>
+                                        <div class="mb-4">
+                                            <h5 class="mb-3">Email notifikationer</h5>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="emailReservations" checked>
+                                                <label class="form-check-label" for="emailReservations">Nye reservationer</label>
+                                                <div class="form-text">Fa besked via email nar du modtager en ny reservationsanmodning.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="emailPayments" checked>
+                                                <label class="form-check-label" for="emailPayments">Betalinger</label>
+                                                <div class="form-text">Fa besked via email nar du modtager en betaling.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="emailRatings" checked>
+                                                <label class="form-check-label" for="emailRatings">Reviews</label>
+                                                <div class="form-text">Fa besked via email nar du modtager en ny anmeldelse.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="emailMarketing">
+                                                <label class="form-check-label" for="emailMarketing">Marketing</label>
+                                                <div class="form-text">Modtag nyheder og tilbud via email.</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h5 class="mb-3">Push notifikationer</h5>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="pushReservations" checked>
+                                                <label class="form-check-label" for="pushReservations">Nye reservationer</label>
+                                                <div class="form-text">Fa push-beskeder nar du modtager en ny reservationsanmodning.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="pushPayments" checked>
+                                                <label class="form-check-label" for="pushPayments">Betalinger</label>
+                                                <div class="form-text">Fa push-beskeder nar du modtager en betaling.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="pushRatings">
+                                                <label class="form-check-label" for="pushRatings">Reviews</label>
+                                                <div class="form-text">Fa push-beskeder nar du modtager en ny anmeldelse.</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Save indstillinger</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Privacy Settings -->
+                                    <div class="tab-pane fade" id="privacy" role="tabpanel">
+                                        <h4 class="mb-4">Privatlivsindstillinger</h4>
+                                        
+                                        <div class="mb-4">
+                                            <h5 class="mb-3">Synlighed</h5>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="profileVisible" checked>
+                                                <label class="form-check-label" for="profileVisible">Offentlig profil</label>
+                                                <div class="form-text">Tillad andre brugere at se din profil og anmeldelser.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="locationVisible" checked>
+                                                <label class="form-check-label" for="locationVisible">Praecis placering</label>
+                                                <div class="form-text">Vis den praecise placering af dine ladestandere pa kortet.</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <h5 class="mb-3">Datadeling</h5>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="dataAnalytics" checked>
+                                                <label class="form-check-label" for="dataAnalytics">Analytics</label>
+                                                <div class="form-text">Tillad os at bruge anonymiserede data til at forbedre tjenesten.</div>
+                                            </div>
+                                            <div class="form-check form-switch mb-3">
+                                                <input class="form-check-input" type="checkbox" id="dataPartners">
+                                                <label class="form-check-label" for="dataPartners">Partnere</label>
+                                                <div class="form-text">Del data med vores samarbejdspartnere for at fa personaliserede tilbud.</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <h5 class="mb-3">Kontoadministration</h5>
+                                            <button class="btn btn-outline-danger mb-2">
+                                                <i class="bi bi-download me-2"></i>Download mine data
+                                            </button>
+                                            <div class="form-text mb-3">Download en kopi af alle dine personlige data.</div>
+                                            
+                                            <button class="btn btn-outline-danger">
+                                                <i class="bi bi-trash me-2"></i>Slet min konto
+                                            </button>
+                                            <div class="form-text">Dette vil permanent slette din konto og alle dine data.</div>
+                                        </div>
+                                        
+                                        <div class="text-end">
+                                            <button type="submit" class="btn btn-primary">Save indstillinger</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Help Section -->
+                <section id="help-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Hjaelp & Support</h1>
+                    </div>
+                    
+                    <div class="dashboard-card mb-4">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="nav flex-column nav-pills" id="help-tab" role="tablist">
+                                    <button class="nav-link active" id="faq-tab" data-bs-toggle="pill" data-bs-target="#faq" type="button" role="tab">
+                                        <i class="bi bi-question-circle me-2"></i>FAQ
+                                    </button>
+                                    <button class="nav-link" id="guide-tab" data-bs-toggle="pill" data-bs-target="#guide" type="button" role="tab">
+                                        <i class="bi bi-book me-2"></i>Brugervejledning
+                                    </button>
+                                    <button class="nav-link" id="contact-tab" data-bs-toggle="pill" data-bs-target="#contact" type="button" role="tab">
+                                        <i class="bi bi-envelope me-2"></i>Contact os
+                                    </button>
+                                    <button class="nav-link" id="tickets-tab" data-bs-toggle="pill" data-bs-target="#tickets" type="button" role="tab">
+                                        <i class="bi bi-ticket-detailed me-2"></i>Mine sager
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-9">
+                                <div class="tab-content p-3" id="help-tabContent">
+                                    <!-- FAQ Tab -->
+                                    <div class="tab-pane fade show active" id="faq" role="tabpanel">
+                                        <h4 class="mb-4">Ofte stillede sporgsmal</h4>
+                                        
+                                        <div class="accordion" id="faqAccordion">
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header" id="headingOne">
+                                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                                        Hvordan tilfojer jeg min ladestander?
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                                                    <div class="accordion-body">
+                                                        <p>Du kan nemt tilfoje din ladestander ved at klikke pa "Tilfoj ladestander" knappen pa dashboard eller under "Mine ladestandere". Udfyld derefter formularen med oplysninger om din ladestander, herunder type, effekt, placering og pris.</p>
+                                                        <p>Husk at vaere sa praecis som muligt med placeringen, sa brugere nemt kan finde din ladestander.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header" id="headingTwo">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                                        Hvordan fungerer betalingerne?
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                                                    <div class="accordion-body">
+                                                        <p>Nar en bruger reserverer din ladestander, bliver belobet reserveret pa deres betalingskort. Efter at opladningen er gennemfort, bliver betalingen gennemfort, og pengene bliver overfort til din konto inden for 1-3 bankdage.</p>
+                                                        <p>VoltGrid tager et servicegebyr pa 10% af belobet for at daekke platformens omkostninger.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header" id="headingThree">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                                        Hvad sker der, hvis der opstar problemer under en reservation?
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                                                    <div class="accordion-body">
+                                                        <p>Hvis der opstar problemer under en reservation, bor bade ladeejer og bruger forsoge at lose problemet direkte gennem vores chatfunktion. Hvis dette ikke er muligt, kan begge parter kontakte vores support.</p>
+                                                        <p>Vi har en konfliktlosningsproces for at hjaelpe med at lose eventuelle uenigheder. I tilfaelde af tekniske problemer med laderen, kan reservationen annulleres uden gebyr.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header" id="headingFour">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                                        Hvordan sikrer jeg min ladestander mod skader?
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                                                    <div class="accordion-body">
+                                                        <p>VoltGrid tilbyder en beskyttelsesordning for ladestandere. Dette daekker skader forarsaget af brugere under reservationer op til 10.000 kr per haendelse.</p>
+                                                        <p>For at vaere daekket, skal du have taget billeder af din ladestander og have en praecis beskrivelse i din ladestanderprofil. Vi anbefaler ogsa at tage en billeder for og efter hver reservation, hvis muligt.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header" id="headingFive">
+                                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                                        Kan jeg annullere reservationer?
+                                                    </button>
+                                                </h2>
+                                                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                                                    <div class="accordion-body">
+                                                        <p>Som ladeejer kan du annullere en reservation op til 24 timer for starttidspunktet uden gebyr. Annulleringer taettere pa reservationstidspunktet kan medfore et mindre gebyr og pavirke din rating negativt.</p>
+                                                        <p>Vi anbefaler, at du holder din kalender opdateret og kun accepterer reservationer, nar du er sikker pa, at din ladestander vil vaere tilgaengelig.</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- User Guide Tab -->
+                                    <div class="tab-pane fade" id="guide" role="tabpanel">
+                                        <h4 class="mb-4">Brugervejledning</h4>
+                                        
+                                        <div class="mb-4">
+                                            <h5><i class="bi bi-1-circle me-2 text-primary"></i>Get Started</h5>
+                                            <p>Velkommen til VoltGrid! Her er en hurtig guide til at komme i gang med at dele din ladestander:</p>
+                                            <ol>
+                                                <li class="mb-2">Ga til "Mine ladestandere" i sidemenuen</li>
+                                                <li class="mb-2">Klik pa "Tilfoj ladestander" knappen</li>
+                                                <li class="mb-2">Udfyld alle oplysninger om din ladestander - vaer praecis med placering og adgangsforhold</li>
+                                                <li class="mb-2">Upload gerne billeder af din ladestander og omgivelserne</li>
+                                                <li class="mb-2">Saet en rimelig timepris baseret pa ladestyrke og placering</li>
+                                                <li class="mb-2">Angiv tilgaengelighed - hvornar din ladestander kan bruges af andre</li>
+                                                <li>Save din ladestander, og den vil vaere synlig for andre brugere!</li>
+                                            </ol>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <h5><i class="bi bi-2-circle me-2 text-primary"></i>Handter reservationer</h5>
+                                            <p>Nar din ladestander er oprettet, vil du begynde at modtage reservationsanmodninger:</p>
+                                            <ol>
+                                                <li class="mb-2">Du modtager en notifikation, nar nogen onsker at reservere din ladestander</li>
+                                                <li class="mb-2">Gennemga reservationsdetaljerne (dato, tid, varighed)</li>
+                                                <li class="mb-2">Accepter eller afvis anmodningen inden for 24 timer</li>
+                                                <li class="mb-2">For accepterede reservationer, sorg for at laderen er tilgaengelig pa det aftalte tidspunkt</li>
+                                                <li>Efter gennemfort reservation markeres den som "Gennemfort" i systemet</li>
+                                            </ol>
+                                        </div>
+                                        
+                                        <div class="mb-4">
+                                            <h5><i class="bi bi-3-circle me-2 text-primary"></i>Administrer din indtjening</h5>
+                                            <p>VoltGrid gor det nemt at holde styr pa din indtjening:</p>
+                                            <ol>
+                                                <li class="mb-2">View All betalinger under "Indtjening" i menuen</li>
+                                                <li class="mb-2">Udbetalinger sker automatisk hver maned til din registrerede bankkonto</li>
+                                                <li class="mb-2">Du kan anmode om tidligere udbetaling (min. belob kr 500)</li>
+                                                <li class="mb-2">Alle transaktioner er dokumenteret med dato, tid og belob</li>
+                                                <li>Skattemaessigt betragtes indtaegter som lejeindtaegter - konsulter din revisor for specifik radgivning</li>
+                                            </ol>
+                                        </div>
+                                        
+                                        <div>
+                                            <h5><i class="bi bi-4-circle me-2 text-primary"></i>Fa gode anmeldelser</h5>
+                                            <p>Gode anmeldelser hjaelper med at tiltraekke flere brugere til din ladestander:</p>
+                                            <ol>
+                                                <li class="mb-2">Sorg for praecis beskrivelse af placering og adgangsforhold</li>
+                                                <li class="mb-2">Hold din ladestander i god stand og sorg for, at den er ren og funktionel</li>
+                                                <li class="mb-2">Vaer hurtig til at svare pa anmodninger og beskeder</li>
+                                                <li class="mb-2">Vaer fleksibel med reservationer, hvis muligt</li>
+                                                <li>Efterlad selv gode anmeldelser til ansvarlige brugere</li>
+                                            </ol>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Contact Tab -->
+                                    <div class="tab-pane fade" id="contact" role="tabpanel">
+                                        <h4 class="mb-4">Contact support</h4>
+                                        
+                                        <div class="mb-4">
+                                            <div class="row mb-4">
+                                                <div class="col-md-4 mb-3 mb-md-0">
+                                                    <div class="card h-100 text-center p-4">
+                                                        <i class="bi bi-envelope-fill text-primary fs-1 mb-3"></i>
+                                                        <h5>Email</h5>
+                                                        <p>support@voltgrid.dk</p>
+                                                        <p class="text-muted small">Svar inden for 24 timer</p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4 mb-3 mb-md-0">
+                                                    <div class="card h-100 text-center p-4">
+                                                        <i class="bi bi-telephone-fill text-primary fs-1 mb-3"></i>
+                                                        <h5>Telefon</h5>
+                                                        <p>+45 98 76 54 32</p>
+                                                        <p class="text-muted small">Man-fre: 9-17, Lor: 10-14</p>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="card h-100 text-center p-4">
+                                                        <i class="bi bi-chat-dots-fill text-primary fs-1 mb-3"></i>
+                                                        <h5>Live Chat</h5>
+                                                        <button class="btn btn-outline-primary mt-2">Start chat</button>
+                                                        <p class="text-muted small">Tilgaengelig alle dage 8-22</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                            <h5 class="mb-3">Send besked</h5>
+                                            <form>
+                                                <div class="mb-3">
+                                                    <label for="subjectSelect" class="form-label">Emne</label>
+                                                    <select class="form-select" id="subjectSelect" required>
+                                                        <option value="" selected disabled>Vaelg et emne</option>
+                                                        <option value="technical">Teknisk problem</option>
+                                                        <option value="billing">Betalingssporgsmal</option>
+                                                        <option value="reservation">Problem med reservation</option>
+                                                        <option value="account">Kontoadministration</option>
+                                                        <option value="other">Andet</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="messageText" class="form-label">Besked</label>
+                                                    <textarea class="form-control" id="messageText" rows="5" placeholder="Beskriv dit sporgsmal eller problem sa detaljeret som muligt..." required></textarea>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="attachFile" class="form-label">Vedhaeft fil (valgfrit)</label>
+                                                    <input class="form-control" type="file" id="attachFile">
+                                                </div>
+                                                <div class="form-check mb-3">
+                                                    <input class="form-check-input" type="checkbox" id="urgentCheck">
+                                                    <label class="form-check-label" for="urgentCheck">
+                                                        Dette er et akut problem
+                                                    </label>
+                                                </div>
+                                                <div class="text-end">
+                                                    <button type="submit" class="btn btn-primary">Send besked</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Tickets Tab -->
+                                    <div class="tab-pane fade" id="tickets" role="tabpanel">
+                                        <h4 class="mb-4">Mine supporthenvendelser</h4>
+                                        
+                                        <div class="table-responsive mb-4">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Sag #</th>
+                                                        <th>Emne</th>
+                                                        <th>Status</th>
+                                                        <th>Oprettet</th>
+                                                        <th>Seneste svar</th>
+                                                        <th>Handling</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>#2345</td>
+                                                        <td>Problem med betaling</td>
+                                                        <td><span class="badge bg-success">Lost</span></td>
+                                                        <td>28/02/2025</td>
+                                                        <td>01/03/2025</td>
+                                                        <td><button class="btn btn-sm btn-outline-primary">Vis</button></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>#2303</td>
+                                                        <td>Reservation annulleret</td>
+                                                        <td><span class="badge bg-warning text-dark">Afventer svar</span></td>
+                                                        <td>15/02/2025</td>
+                                                        <td>25/02/2025</td>
+                                                        <td><button class="btn btn-sm btn-outline-primary">Vis</button></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>#2287</td>
+                                                        <td>Opdatering af profiloplysninger</td>
+                                                        <td><span class="badge bg-success">Lost</span></td>
+                                                        <td>10/02/2025</td>
+                                                        <td>10/02/2025</td>
+                                                        <td><button class="btn btn-sm btn-outline-primary">Vis</button></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        
+                                        <div class="text-center">
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-plus-lg me-2"></i>Ny supporthenvendelse
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Reservations Section -->
+                <section id="reservations-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Mine reservationer</h1>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary active">Alle</button>
+                            <button class="btn btn-outline-primary">Kommende</button>
+                            <button class="btn btn-outline-primary">Gennemforte</button>
+                        </div>
+                    </div>
+                    
+                    {% if reservations %}
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Charging Station</th>
+                                        <th>Dato</th>
+                                        <th>Tid</th>
+                                        <th>Varighed</th>
+                                        <th>Pris</th>
+                                        <th>Status</th>
+                                        <th>Handling</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for reservation in reservations %}
+                                    <tr>
+                                        <td>{{ reservation.charger.name }}</td>
+                                        <td>{{ reservation.start_time.strftime('%d/%m/%Y') }}</td>
+                                        <td>{{ reservation.start_time.strftime('%H:%M') }} - {{ reservation.end_time.strftime('%H:%M') }}</td>
+                                        <td>{{ '%0.1f'|format(reservation.get_duration_hours()) }} timer</td>
+                                        <td>kr {{ '%0.2f'|format(reservation.total_price) }}</td>
+                                        <td>
+                                            {% if reservation.status == 'confirmed' %}
+                                            <span class="badge badge-active">Bekraeftet</span>
+                                            {% elif reservation.status == 'completed' %}
+                                            <span class="badge badge-completed">Gennemfort</span>
+                                            {% elif reservation.status == 'pending' %}
+                                            <span class="badge badge-pending">Afventer</span>
+                                            {% elif reservation.status == 'cancelled' %}
+                                            <span class="badge badge-canceled">Annulleret</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="table-actions">
+                                                {% if reservation.status == 'confirmed' %}
+                                                <form action="{{ url_for('complete_reservation', reservation_id=reservation.id) }}" method="POST" style="display: inline;">
+                                                    <button type="submit" class="btn btn-sm btn-success">Afslut</button>
+                                                </form>
+                                                {% elif reservation.status == 'completed' %}
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-star"></i>
+                                                </button>
+                                                {% endif %}
+                                                <button class="btn btn-sm btn-outline-secondary">
+                                                    <i class="bi bi-three-dots"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="dashboard-card text-center py-5">
+                        <img src="{{ url_for('static', filename='images/empty-reservations.svg') }}" alt="No reservations" class="mb-4" style="width: 150px;">
+                        <h3 class="h4 mb-3">Ingen reservationer endnu</h3>
+                        <p class="text-muted mb-4">Du har ingen aktive reservationer. Find en ladestander for at lave en reservation.</p>
+                        <a href="#findchargers" class="btn btn-primary tab-link" data-target="findchargers-section">
+                            <i class="bi bi-search me-2"></i> Find ladestandere
+                        </a>
+                    </div>
+                    {% endif %}
+                </section>
+                
+                <!-- Earnings Section -->
+                <section id="earnings-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Indtjening</h1>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary active">Denne maned</button>
+                            <button class="btn btn-outline-primary">Forrige maned</button>
+                            <button class="btn btn-outline-primary">I ar</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Cards for Earnings -->
+                    <div class="stats-cards">
+                        <div class="stats-card">
+                            <div class="stats-icon earnings">
+                                <i class="bi bi-cash-coin"></i>
+                            </div>
+                            <div class="stats-title">Total indtjening</div>
+                            <div class="stats-value">kr {{ '%0.0f'|format(total_earnings|default(0)) }}</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>15% mere end sidste maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon reservations">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
+                            <div class="stats-title">Antal opladninger</div>
+                            <div class="stats-value">42</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>8 flere end sidste maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon chargers">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                            </div>
+                            <div class="stats-title">Timer delt</div>
+                            <div class="stats-value">187</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>12% mere end sidste maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon ratings">
+                                <i class="bi bi-graph-up"></i>
+                            </div>
+                            <div class="stats-title">Gennemsnit pr. opladning</div>
+                            <div class="stats-value">kr 67</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>kr 3 mere end sidste maned</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Earnings Graph -->
+                    <div class="dashboard-card mb-4">
+                        <div class="section-header">
+                            <h2 class="section-title">
+                                <i class="bi bi-graph-up text-primary me-2"></i>
+                                Indtjening over tid
+                            </h2>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary active">Dag</button>
+                                <button class="btn btn-sm btn-outline-primary">Uge</button>
+                                <button class="btn btn-sm btn-outline-primary">Maned</button>
+                            </div>
+                        </div>
+                        <div style="height: 300px; background-color: #f5f5f5; border-radius: var(--cs-border-radius); display: flex; justify-content: center; align-items: center;">
+                            <p class="text-muted">Graf over indtjening vil vises her</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Transactions -->
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="bi bi-receipt text-primary me-2"></i>
+                            Seneste transaktioner
+                        </h2>
+                        <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="table dashboard-table">
+                                <thead>
+                                    <tr>
+                                        <th>Dato</th>
+                                        <th>Charging Station</th>
+                                        <th>Bruger</th>
+                                        <th>Varighed</th>
+                                        <th>Belob</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>01/03/2025</td>
+                                        <td>Osterbro Hjemmelader</td>
+                                        <td>Peter H.</td>
+                                        <td>2 timer</td>
+                                        <td>kr 85</td>
+                                        <td><span class="badge badge-completed">Betalt</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>28/02/2025</td>
+                                        <td>Amager Type 2</td>
+                                        <td>Mette L.</td>
+                                        <td>3.5 timer</td>
+                                        <td>kr 112</td>
+                                        <td><span class="badge badge-completed">Betalt</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>25/02/2025</td>
+                                        <td>Osterbro Hjemmelader</td>
+                                        <td>Signe K.</td>
+                                        <td>1.5 timer</td>
+                                        <td>kr 64</td>
+                                        <td><span class="badge badge-completed">Betalt</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>22/02/2025</td>
+                                        <td>Amager Type 2</td>
+                                        <td>Anders P.</td>
+                                        <td>2 timer</td>
+                                        <td>kr 85</td>
+                                        <td><span class="badge badge-completed">Betalt</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>18/02/2025</td>
+                                        <td>Osterbro Hjemmelader</td>
+                                        <td>Karen M.</td>
+                                        <td>4 timer</td>
+                                        <td>kr 170</td>
+                                        <td><span class="badge badge-completed">Betalt</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Payout Information -->
+                    <div class="section-header mt-4">
+                        <h2 class="section-title">
+                            <i class="bi bi-bank text-primary me-2"></i>
+                            Udbetalingsinformation
+                        </h2>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Naeste udbetaling</h5>
+                                <div class="d-flex align-items-center mb-4">
+                                    <div class="stats-icon earnings me-3" style="width: 50px; height: 50px;">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted">Planlagt dato</div>
+                                        <div class="fs-4 fw-bold">05/03/2025</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex align-items-center">
+                                    <div class="stats-icon earnings me-3" style="width: 50px; height: 50px;">
+                                        <i class="bi bi-cash-coin"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-muted">Belob</div>
+                                        <div class="fs-4 fw-bold">kr 516</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Betalingsmetode</h5>
+                                <div class="mb-3">
+                                    <div class="card border p-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-bank fs-3 me-3 text-primary"></i>
+                                            <div>
+                                                <div class="fw-bold">Danske Bank</div>
+                                                <div class="small text-muted">Konto: **** 4567</div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary ms-auto">Skift</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button class="btn btn-primary mt-3 w-100">
+                                    <i class="bi bi-download me-2"></i>
+                                    Download arsopgorelse
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Ratings Section -->
+                <section id="ratings-section" class="dashboard-section d-none">
+                    <div class="dashboard-header">
+                        <h1 class="page-title">Reviews</h1>
+                        <div class="btn-group">
+                            <button class="btn btn-outline-primary active">Alle</button>
+                            <button class="btn btn-outline-primary">Positive</button>
+                            <button class="btn btn-outline-primary">Negative</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Cards for Ratings -->
+                    <div class="stats-cards">
+                        <div class="stats-card">
+                            <div class="stats-icon ratings">
+                                <i class="bi bi-star-fill"></i>
+                            </div>
+                            <div class="stats-title">Gennemsnitlig bedommelse</div>
+                            <div class="stats-value">4.8</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>0.2 hojere end sidste maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon earnings">
+                                <i class="bi bi-person-check-fill"></i>
+                            </div>
+                            <div class="stats-title">Antal anmeldelser</div>
+                            <div class="stats-value">47</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>8 nye denne maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon chargers">
+                                <i class="bi bi-hand-thumbs-up-fill"></i>
+                            </div>
+                            <div class="stats-title">Positive anmeldelser</div>
+                            <div class="stats-value">93%</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>2% hojere end sidste maned</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats-card">
+                            <div class="stats-icon reservations">
+                                <i class="bi bi-reception-4"></i>
+                            </div>
+                            <div class="stats-title">Svarprocent</div>
+                            <div class="stats-value">98%</div>
+                            <div class="stats-change positive">
+                                <i class="bi bi-arrow-up"></i>
+                                <span>1% hojere end sidste maned</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rating Distribution -->
+                    <div class="dashboard-card mb-4">
+                        <h5 class="mb-3">Fordeling af stjerner</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div style="height: 200px; background-color: #f5f5f5; border-radius: var(--cs-border-radius); display: flex; justify-content: center; align-items: center;">
+                                    <p class="text-muted">Graf over stjerne-fordeling vil vises her</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="me-2">5 stjerner</div>
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar bg-success" style="width: 80%;"></div>
+                                        </div>
+                                        <div class="ms-2">80%</div>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="me-2">4 stjerner</div>
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar bg-success" style="width: 15%;"></div>
+                                        </div>
+                                        <div class="ms-2">15%</div>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="me-2">3 stjerner</div>
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar bg-warning" style="width: 3%;"></div>
+                                        </div>
+                                        <div class="ms-2">3%</div>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="me-2">2 stjerner</div>
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar bg-danger" style="width: 1%;"></div>
+                                        </div>
+                                        <div class="ms-2">1%</div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-2">1 stjerne</div>
+                                        <div class="progress flex-grow-1" style="height: 8px;">
+                                            <div class="progress-bar bg-danger" style="width: 1%;"></div>
+                                        </div>
+                                        <div class="ms-2">1%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Reviews -->
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="bi bi-chat-left-text text-primary me-2"></i>
+                            Seneste anmeldelser
+                        </h2>
+                        <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <!-- Review 1 -->
+                        <div class="mb-4 pb-4 border-bottom">
+                            <div class="d-flex mb-3">
+                                <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle me-3" style="width: 48px; height: 48px;">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        <h5 class="mb-0 me-2">Signe K.</h5>
+                                        <div class="text-muted small">3 dage siden</div>
+                                    </div>
+                                    <div class="text-warning mb-1">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <div class="small text-muted">Osterbro Hjemmelader</div>
+                                </div>
+                            </div>
+                            <p class="mb-2">"Perfekt placering og super nem at bruge! Vejbeskrivelsen var praecis, og det var nemt at finde laderen. Kommunikationen med ejeren var ogsa rigtig god. Jeg vil helt sikkert bruge denne lader igen!"</p>
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-reply me-1"></i>Svar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Review 2 -->
+                        <div class="mb-4 pb-4 border-bottom">
+                            <div class="d-flex mb-3">
+                                <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle me-3" style="width: 48px; height: 48px;">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        <h5 class="mb-0 me-2">Anders P.</h5>
+                                        <div class="text-muted small">1 uge siden</div>
+                                    </div>
+                                    <div class="text-warning mb-1">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star"></i>
+                                    </div>
+                                    <div class="small text-muted">Amager Type 2</div>
+                                </div>
+                            </div>
+                            <p class="mb-2">"God oplevelse overordnet set. Laderen fungerede fint, og prisen var rimelig. Parkeringen var lidt vanskelig, men det lykkedes at finde en plads ikke langt derfra. Vil anbefale at tilfoje flere detaljer om parkeringsmulighederne i beskrivelsen."</p>
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-reply me-1"></i>Svar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Review 3 -->
+                        <div class="mb-4 pb-4 border-bottom">
+                            <div class="d-flex mb-3">
+                                <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle me-3" style="width: 48px; height: 48px;">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        <h5 class="mb-0 me-2">Mette L.</h5>
+                                        <div class="text-muted small">2 uger siden</div>
+                                    </div>
+                                    <div class="text-warning mb-1">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                    </div>
+                                    <div class="small text-muted">Amager Type 2</div>
+                                </div>
+                            </div>
+                            <p class="mb-2">"Fantastisk oplevelse! Alt virkede perfekt, og ejeren var meget hjaelpsom. Placeringen er ideel for mig, nar jeg besoger min familie i omradet. Laderen er hurtig og palidelig, og prisen er meget rimelig. Tak for god service!"</p>
+                            <div class="d-flex">
+                                <div class="bg-light p-3 rounded">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle me-2" style="width: 32px; height: 32px;">
+                                        <div class="fw-medium">Dig</div>
+                                        <div class="text-muted small ms-2">1 uge siden</div>
+                                    </div>
+                                    <p class="mb-0 small">"Tak for din positive anmeldelse, Mette! Det glaeder mig, at du havde en god oplevelse. Du er altid velkommen til at bruge min ladestander igen."</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Review 4 -->
+                        <div class="mb-0">
+                            <div class="d-flex mb-3">
+                                <img src="{{ url_for('static', filename='images/user-avatar.svg') }}" alt="User avatar" class="rounded-circle me-3" style="width: 48px; height: 48px;">
+                                <div>
+                                    <div class="d-flex align-items-center">
+                                        <h5 class="mb-0 me-2">Peter H.</h5>
+                                        <div class="text-muted small">3 uger siden</div>
+                                    </div>
+                                    <div class="text-warning mb-1">
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star-fill"></i>
+                                        <i class="bi bi-star"></i>
+                                        <i class="bi bi-star"></i>
+                                    </div>
+                                    <div class="small text-muted">Osterbro Hjemmelader</div>
+                                </div>
+                            </div>
+                            <p class="mb-2">"Laderen fungerede fint, men adgangen var lidt besvaerlig. Der var nogle byggeprojekter i gangen, som gjorde det vanskeligt at komme til. Kommunikation med ejeren var dog god, og han gav mig alternative instruktioner. Vil bruge igen, nar byggeriet er faerdigt."</p>
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-reply me-1"></i>Svar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Charger Modal -->
+<div class="modal fade charger-modal" id="addChargerModal" tabindex="-1" aria-labelledby="addChargerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addChargerModalLabel">Tilfoj ny ladestander</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addChargerForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="chargerName" class="form-label">Ladestandernavn</label>
+                            <input type="text" class="form-control" id="chargerName" name="name" placeholder="F.eks. 'Hjemmelader Osterbro'" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="chargerType" class="form-label">Ladertype</label>
+                            <select class="form-select" id="chargerType" name="charger_type" required>
+                                <option value="" selected disabled>Vaelg type</option>
+                                <option value="Type 2">Type 2</option>
+                                <option value="CCS">CCS</option>
+                                <option value="CHAdeMO">CHAdeMO</option>
+                                <option value="Tesla">Tesla</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <input type="text" class="form-control" id="address" name="address" placeholder="Indtast den fulde adresse" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="latitude" class="form-label">Breddegrad</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" id="latitude" name="latitude" placeholder="F.eks. 16.5062" required>
+                                <button class="btn btn-outline-secondary" type="button" id="getLocationBtn">
+                                    <i class="bi bi-geo-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="longitude" class="form-label">Laengdegrad</label>
+                            <input type="number" step="any" class="form-control" id="longitude" name="longitude" placeholder="F.eks. 80.6480" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="powerOutput" class="form-label">Effekt (kW)</label>
+                            <input type="number" step="0.1" class="form-control" id="powerOutput" name="power_output" placeholder="F.eks. 11, 22, 150" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pricePerHour" class="form-label">Price per Hour (kr)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">kr</span>
+                                <input type="number" step="0.01" class="form-control" id="pricePerHour" name="price_per_hour" placeholder="F.eks. 45" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tilgaengelighed</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="availableWeekdays" checked>
+                                    <label class="form-check-label" for="availableWeekdays">Hverdage</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="availableWeekends" checked>
+                                    <label class="form-check-label" for="availableWeekends">Weekender</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label for="availableFrom" class="form-label small">Fra kl.</label>
+                                        <input type="time" class="form-control" id="availableFrom" value="08:00">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="availableTo" class="form-label small">Til kl.</label>
+                                        <input type="time" class="form-control" id="availableTo" value="22:00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="chargerDescription" class="form-label">Beskrivelse (valgfri)</label>
+                        <textarea class="form-control" id="chargerDescription" name="description" rows="3" placeholder="Beskriv din lader, adgangsforhold, parkeringssituation mv."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="chargerImage" class="form-label">Billede af ladestander (valgfri)</label>
+                        <input type="file" class="form-control" id="chargerImage" name="image">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="submitCharger">Tilfoj ladestander</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Include Leaflet.js for the map -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<!-- Include Leaflet MarkerCluster for better performance with many markers -->
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize sidebar navigation
+        const sidebarLinks = document.querySelectorAll('.sidebar-menu-link');
+        const sections = document.querySelectorAll('.dashboard-section');
+        
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links and hide all sections
+                sidebarLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.add('d-none'));
+                
+                // Add active class to clicked link and show corresponding section
+                this.classList.add('active');
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('d-none');
+            });
+        });
+        
+        // Tab links within sections
+        const tabLinks = document.querySelectorAll('.tab-link');
+        
+        tabLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Find the corresponding sidebar link and click it
+                const targetId = this.getAttribute('data-target');
+                const sidebarLink = document.querySelector(`.sidebar-menu-link[data-target="${targetId}"]`);
+                
+                if (sidebarLink) {
+                    sidebarLink.click();
+                }
+            });
+        });
+        
+        // Initialize map for the findchargers section
+        const dashMapEl = document.getElementById("map");
+if (dashMapEl && !dashMapEl._leaflet_id) {
+  const map = L.map(dashMapEl).setView([16.95, 79.57], 7);
+}
+
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+        
+        // Custom marker icon
+        const createMarkerIcon = (type) => {
+            let color;
+            switch(type) {
+                case 'Type 2':
+                    color = '#0EAD69'; // Primary color
+                    break;
+                case 'CCS':
+                    color = '#2563EB'; // Secondary color
+                    break;
+                case 'CHAdeMO':
+                    color = '#F97316'; // Accent color
+                    break;
+                case 'Tesla':
+                    color = '#8e44ad'; // Purple for Tesla
+                    break;
+                default:
+                    color = '#0EAD69';
+            }
+            
+            return L.divIcon({
+                html: `<div class="marker-icon" style="background-color: ${color};"><i class="bi bi-lightning-charge-fill"></i></div>`,
+                className: '',
+                iconSize: [40, 40],
+                iconAnchor: [20, 40],
+                popupAnchor: [0, -40]
+            });
+        };
+        
+        // Generate random chargers for Vijayawada & Hyderabad
+        function generateRandomChargers(count) {
+            const chargerTypes = ['Type 2', 'CCS', 'CHAdeMO', 'Tesla'];
+            const powerRanges = {
+                'Type 2': [3.7, 7.4, 11, 22],
+                'CCS': [50, 100, 150, 350],
+                'CHAdeMO': [50, 100],
+                'Tesla': [11, 16.5, 150, 250]
+            };
+            const neighborhoods = [
+                'Norrebro', 'Osterbro', 'Vesterbro', 'Frederiksberg', 'Amager', 
+                'Valby', 'Vanlose', 'Bronshoj', 'Husum', 'Islands Brygge', 
+                'Christianshavn', 'Sydhavn', 'Norreport', 'Hellerup', 'Gentofte',
+                'Lyngby', 'Hvidovre', 'Rodovre', 'Glostrup', 'Ballerup'
+            ];
+            const prefixes = [
+                'Hurtig', 'Lynhurtig', 'Super', 'Hjemme', 'Privat', 'Gron', 'Elbil',
+                'Smart', 'Eco', 'Public', 'Fast', 'Express', 'Easy', 'Central',
+                'Storbys', 'Lokal', 'Resident', 'EV', 'City', 'Urban'
+            ];
+            const suffixes = [
+                'Charger', 'Lader', 'Station', 'Punkt', 'Spot', 'Hub', 
+                'Charging', 'Charging Station', 'Power', 'Charging', 'Oplader'
+            ];
+            
+            // Vijayawada & Hyderabad center
+            const centerLat = 16.5062;
+            const centerLng = 80.6480;
+            
+            const chargers = [];
+            
+            for (let i = 0; i < count; i++) {
+                // Random position within ~10km of Vijayawada & Hyderabad center
+                const lat = centerLat + (Math.random() - 0.5) * 0.12;
+                const lng = centerLng + (Math.random() - 0.5) * 0.2;
+                
+                const type = chargerTypes[Math.floor(Math.random() * chargerTypes.length)];
+                const powers = powerRanges[type];
+                const power = powers[Math.floor(Math.random() * powers.length)];
+                
+                // Base price on power
+                let basePrice;
+                if (power <= 11) basePrice = 25 + Math.random() * 15;
+                else if (power <= 50) basePrice = 40 + Math.random() * 25;
+                else if (power <= 150) basePrice = 65 + Math.random() * 30;
+                else basePrice = 90 + Math.random() * 40;
+                
+                const price = Math.round(basePrice);
+                
+                const neighborhood = neighborhoods[Math.floor(Math.random() * neighborhoods.length)];
+                const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+                const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+                
+                const name = `${prefix} ${neighborhood} ${suffix}`;
+                
+                // Random rating between 3.5 and 5.0
+                const rating = (3.5 + Math.random() * 1.5).toFixed(1);
+                
+                // Random number of reviews between 1 and 30
+                const reviewCount = Math.floor(1 + Math.random() * 29);
+                
+                // Random availability - true for most (80%)
+                const available = Math.random() > 0.2;
+                
+                chargers.push({
+                    id: i + 1,
+                    name,
+                    lat,
+                    lng,
+                    type,
+                    power,
+                    price,
+                    rating,
+                    reviewCount,
+                    available
+                });
+            }
+            
+            return chargers;
+        }
+        
+        // Generate 500 random chargers
+        const chargers = generateRandomChargers(500);
+        
+        // Create marker clusters for better performance
+        const markers = L.layerGroup({
+            maxClusterRadius: 50,
+            iconCreateFunction: function(cluster) {
+                return L.divIcon({
+                    html: `<div style="background-color: var(--cs-primary); width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">${cluster.getChildCount()}</div>`,
+                    className: '',
+                    iconSize: [46, 46]
+                });
+            }
+        });
+        
+        // Add markers to map
+        chargers.forEach(charger => {
+            const marker = L.marker([charger.lat, charger.lng], { icon: createMarkerIcon(charger.type) });
+            
+            const availabilityStatus = charger.available ? 
+                '<span style="color: #2ecc71;"><i class="bi bi-check-circle-fill"></i> Tilgaengelig nu</span>' : 
+                '<span style="color: #e74c3c;"><i class="bi bi-x-circle-fill"></i> Occupied</span>';
+            
+            const popupContent = `
+                <div class="marker-popup">
+                    <span class="marker-type">${charger.type}</span>
+                    <h5>${charger.name}</h5>
+                    
+                    <div class="marker-location">
+                        <i class="bi bi-geo-alt"></i>
+                        <span>Kobenhavnsomradet</span>
+                    </div>
+                    
+                    <div class="marker-power">
+                        <i class="bi bi-lightning-charge"></i>
+                        <span>${charger.power} kW</span>
+                    </div>
+                    
+                    <div class="marker-rating">
+                        <i class="bi bi-star-fill"></i>
+                        <span>${charger.rating}/5 (${charger.reviewCount} anmeldelser)</span>
+                    </div>
+                    
+                    <div class="marker-availability">
+                        ${availabilityStatus}
+                    </div>
+                    
+                    <div class="marker-price">kr ${charger.price}/time</div>
+                    
+                    <button class="btn btn-primary">
+                        <i class="bi bi-calendar-plus me-2"></i>Book nu
+                    </button>
+                </div>
+            `;
+            
+            marker.bindPopup(popupContent);
+            markers.addLayer(marker);
+        });
+        
+        map.addLayer(markers);
+        
+        // Geolocation for the add charger form
+        document.getElementById('getLocationBtn').addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    document.getElementById('latitude').value = position.coords.latitude;
+                    document.getElementById('longitude').value = position.coords.longitude;
+                }, error => {
+                    console.error('Error getting location: ', error);
+                    alert('Kunne ikke hente din placering. Indtast venligst koordinater manuelt.');
+                });
+            } else {
+                alert('Geolocation understottes ikke af din browser. Indtast venligst koordinater manuelt.');
+            }
+        });
+        
+        // Add charger form submission
+        document.getElementById('submitCharger').addEventListener('click', function() {
+            // In a real app, this would be an AJAX call to the backend
+            alert('Ladestanderen er blevet tilfojet!');
+            
+            // Close the modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addChargerModal'));
+            modal.hide();
+            
+            // Refresh to show the new charger
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        });
+    });
+</script>
+
+<script id="voltgrid-rebuilt-map">
+document.addEventListener("DOMContentLoaded", function () {
+  var mapEl = document.getElementById("map");
+  if (!mapEl || typeof L === "undefined") return;
+
+  if (window.map && typeof window.map.remove === "function") {
+    try { window.map.remove(); } catch (e) {}
+  }
+  mapEl._leaflet_id = null;
+  mapEl.innerHTML = "";
+  mapEl.style.pointerEvents = "auto";
+  mapEl.style.touchAction = "none";
+
+  var vgMap = L.map("map", {
+    dragging: true,
+    doubleClickZoom: true,
+    scrollWheelZoom: true,
+    touchZoom: true,
+    boxZoom: true,
+    keyboard: true,
+    zoomControl: true,
+    inertia: true,
+    inertiaDeceleration: 2800
+  }).setView([17.02, 79.55], 7);
+  window.map = vgMap;
+
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19
+  }).addTo(vgMap);
+
+  var indiaStations = [
+    { name: "MG Road Fast Hub", city: "Labbipet, Vijayawada, AP", lat: 16.5062, lng: 80.6480, power: "60 kW CCS2", price: "₹18 / kWh", status: "Available" },
+    { name: "Benz Circle Plaza Charger", city: "Benz Circle, Vijayawada, AP", lat: 16.4971, lng: 80.6540, power: "22 kW Type 2", price: "₹14 / kWh", status: "Available" },
+    { name: "Gannavaram Airport EV Bay", city: "Gannavaram, Vijayawada, AP", lat: 16.5304, lng: 80.7968, power: "60 kW CCS2", price: "₹19 / kWh", status: "Available" },
+    { name: "Guntur Bypass FastCharge", city: "Auto Nagar, Guntur, AP", lat: 16.3067, lng: 80.4365, power: "50 kW CCS2", price: "₹17 / kWh", status: "Occupied" },
+    { name: "Nandigama Highway Hub", city: "NH-65, Nandigama, AP", lat: 16.7745, lng: 80.2856, power: "60 kW CCS2", price: "₹18 / kWh", status: "Available" },
+    { name: "Kodad Express Charger", city: "NH-65, Kodad, TS", lat: 16.9980, lng: 79.9616, power: "120 kW CCS2", price: "₹20 / kWh", status: "Available" },
+    { name: "Suryapet EV Oasis", city: "NH-65, Suryapet, TS", lat: 17.1405, lng: 79.6200, power: "60 kW CCS2", price: "₹18 / kWh", status: "Available" },
+    { name: "Choutuppal Highway Station", city: "NH-65, Choutuppal, TS", lat: 17.2519, lng: 78.8981, power: "30 kW CCS2", price: "₹16 / kWh", status: "Occupied" },
+    { name: "HITEC City Tech Hub", city: "Madhapur, Hyderabad, TS", lat: 17.4435, lng: 78.3772, power: "120 kW CCS2", price: "₹20 / kWh", status: "Available" },
+    { name: "Banjara Hills EV Bay", city: "Road No. 12, Hyderabad, TS", lat: 17.4156, lng: 78.4347, power: "30 kW CCS2", price: "₹16 / kWh", status: "Occupied" },
+    { name: "Secunderabad Junction Hub", city: "SD Road, Secunderabad, TS", lat: 17.4399, lng: 78.4983, power: "60 kW CCS2", price: "₹18 / kWh", status: "Available" },
+    { name: "Shamshabad Airport EV Dock", city: "RGIA, Hyderabad, TS", lat: 17.2403, lng: 78.4294, power: "120 kW CCS2", price: "₹21 / kWh", status: "Available" }
+  ];
+
+  indiaStations.forEach(function (st) {
+    var icon = L.divIcon({
+      className: "",
+      html: '<div class="ev-pin ' + (st.status === "Occupied" ? "busy" : "") + '"></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+    var badgeClass = st.status === "Occupied" ? "ev-badge-busy" : "ev-badge-ok";
+    var tooltipHtml =
+      '<div class="ev-tip-title">' + st.name + '</div>' +
+      '<div class="ev-tip-city">' + st.city + '</div>' +
+      '<div class="ev-tip-meta">' +
+        '<span>' + st.power + '</span><span>•</span>' +
+        '<span>' + st.price + '</span><span>•</span>' +
+        '<span class="' + badgeClass + '">' + st.status + '</span>' +
+      '</div>';
+
+    L.marker([st.lat, st.lng], { icon: icon })
+      .addTo(vgMap)
+      .bindTooltip(tooltipHtml, { direction: "top", offset: [0, -10], opacity: 1, className: "ev-tooltip" });
+  });
+
+  var bounds = L.latLngBounds(indiaStations.map(function (s) { return [s.lat, s.lng]; }));
+  vgMap.fitBounds(bounds.pad(0.22));
+  setTimeout(function () { vgMap.invalidateSize(); }, 200);
+});
+</script>
+{% endblock %}

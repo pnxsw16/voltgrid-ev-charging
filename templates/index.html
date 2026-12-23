@@ -1,0 +1,1012 @@
+{% extends "base.html" %}
+
+{% block title %}VoltGrid - Sharing Economy for EV Charging Stations{% endblock %}
+
+{% block head_styles %}
+/* Hero Section */
+.hero {
+    position: relative;
+    padding: 100px 0 120px;
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    background: linear-gradient(90deg, var(--cs-primary-dark), var(--cs-primary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-image-container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-image {
+    border-radius: var(--cs-border-radius);
+    box-shadow: var(--cs-shadow);
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 32px;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--cs-primary);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.stat-text {
+    font-size: 1rem;
+    color: var(--cs-gray-800);
+}
+
+/* Stats */
+.stats-section {
+    background-color: var(--cs-primary);
+    padding: 48px 0;
+    margin-bottom: 80px;
+}
+
+.counter-box {
+    color: white;
+    text-align: center;
+}
+
+.counter-box .counter {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.counter-box p {
+    font-size: 1.125rem;
+    margin-bottom: 0;
+    opacity: 0.9;
+}
+
+/* Features */
+.features {
+    padding: 100px 0;
+    background-color: var(--cs-light);
+    position: relative;
+    overflow: hidden;
+}
+
+.features-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.features-bolt {
+    position: absolute;
+    opacity: 0.07;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 64px;
+}
+
+.section-header h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--cs-dark);
+    margin-bottom: 16px;
+    position: relative;
+    display: inline-block;
+}
+
+.section-header h2:after {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 4px;
+    background-color: var(--cs-primary);
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.section-header p {
+    font-size: 1.25rem;
+    color: var(--cs-gray-800);
+    max-width: 700px;
+    margin: 24px auto 0;
+}
+
+.features .card {
+    transition: all 0.3s ease;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.features .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+}
+
+.features .card-body {
+    transition: all 0.3s ease;
+}
+
+.features .badge {
+    transition: all 0.3s ease;
+    font-weight: 500;
+    padding: 6px 12px;
+}
+
+.features .badge:hover {
+    transform: translateY(-2px);
+}
+
+/* How It Works */
+.how-it-works {
+    padding: 100px 0;
+    background-color: var(--cs-gray-100);
+    position: relative;
+    overflow: hidden;
+}
+
+.how-it-works-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.how-it-works-bolt {
+    position: absolute;
+    opacity: 0.07;
+}
+
+.step-container {
+    position: relative;
+    margin-top: 64px;
+}
+
+.step-container:before {
+    content: '';
+    position: absolute;
+    height: 100%;
+    width: 2px;
+    background-color: var(--cs-primary-light);
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+@media (max-width: 768px) {
+    .step-container:before {
+        left: 24px;
+        transform: none;
+    }
+}
+
+.step {
+    position: relative;
+    margin-bottom: 80px;
+}
+
+.step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background-color: var(--cs-primary);
+    color: white;
+    font-weight: 700;
+    font-size: 1.25rem;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+}
+
+.step-content {
+    padding: 32px;
+    background-color: white;
+    border-radius: var(--cs-border-radius);
+    box-shadow: var(--cs-shadow);
+    width: calc(50% - 50px);
+    position: relative;
+}
+
+.step-content:after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    transform: rotate(45deg);
+}
+
+.step:nth-child(odd) .step-content {
+    margin-left: auto;
+}
+
+.step:nth-child(odd) .step-content:after {
+    left: -10px;
+}
+
+.step:nth-child(even) .step-content {
+    margin-right: auto;
+}
+
+.step:nth-child(even) .step-content:after {
+    right: -10px;
+}
+
+.step-icon {
+    font-size: 2rem;
+    color: var(--cs-primary);
+    margin-bottom: 16px;
+}
+
+.step-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.step-text {
+    color: var(--cs-gray-800);
+}
+
+@media (max-width: 768px) {
+    .step-content {
+        width: calc(100% - 64px);
+        margin-left: 48px !important;
+    }
+    
+    .step:nth-child(odd) .step-content:after,
+    .step:nth-child(even) .step-content:after {
+        left: -10px;
+        right: auto;
+    }
+    
+    .step-number {
+        left: 24px;
+        transform: none;
+    }
+}
+
+/* App Screenshots */
+.app-screens {
+    padding: 100px 0;
+    background-color: white;
+}
+
+.phone-mockup {
+    position: relative;
+    display: inline-block;
+    margin: 0 -30px;
+    transition: transform 0.3s ease;
+    z-index: 1;
+}
+
+.phone-mockup:hover {
+    transform: translateY(-20px);
+    z-index: 2;
+}
+
+.phone-mockup img {
+    max-width: 270px;
+    border-radius: 36px;
+    box-shadow: 0 24px 40px rgba(0, 0, 0, 0.15);
+}
+
+.phone-mockup:nth-child(odd) {
+    top: 40px;
+}
+
+/* Testimonials */
+.testimonials {
+    padding: 100px 0;
+    background-color: var(--cs-gray-100);
+}
+
+.testimonial-card {
+    padding: 40px;
+    height: 100%;
+}
+
+.testimonial-card .quote {
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--cs-primary-light);
+    margin-bottom: 24px;
+}
+
+.testimonial-text {
+    font-size: 1.125rem;
+    color: var(--cs-dark);
+    font-style: italic;
+    margin-bottom: 24px;
+}
+
+.testimonial-rating {
+    color: var(--cs-accent);
+    font-size: 1.25rem;
+    margin-bottom: 16px;
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+}
+
+.testimonial-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 16px;
+}
+
+.testimonial-name {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.testimonial-role {
+    color: var(--cs-gray-800);
+    font-size: 0.875rem;
+}
+
+/* CTA Section */
+.cta-section {
+    padding: 100px 0;
+    background-color: var(--cs-primary);
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-section h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+}
+
+.cta-section p {
+    font-size: 1.25rem;
+    margin-bottom: 32px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.app-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.app-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: white;
+    color: var(--cs-dark);
+    border-radius: var(--cs-border-radius-sm);
+    padding: 12px 24px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--cs-transition);
+}
+
+.app-button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.app-button i {
+    font-size: 1.5rem;
+}
+
+.app-button .app-btn-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.app-button .small-text {
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.app-button .big-text {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Screen Animations */
+.float-screen {
+    transform: translateY(0px);
+    animation: float-animation 6s ease-in-out infinite;
+}
+
+.float-screen-delayed {
+    animation-delay: 2s;
+}
+
+@keyframes float-animation {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+/* Map styles */
+.map-section {
+    padding: 80px 0;
+    background-color: white;
+}
+
+.map-container {
+    height: 500px;
+    border-radius: var(--cs-border-radius);
+    overflow: hidden;
+    box-shadow: var(--cs-shadow);
+}
+
+/* Responsive Adjustments */
+@media (max-width: 992px) {
+    .hero h1 {
+        font-size: 2.5rem;
+    }
+    
+    .section-header h2 {
+        font-size: 2rem;
+    }
+    
+    .cta-section h2 {
+        font-size: 2rem;
+    }
+    
+    .hero-image-container {
+        margin-top: 40px;
+    }
+    
+    .phone-mockup img {
+        max-width: 220px;
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        padding: 60px 0 80px;
+    }
+    
+    .hero h1 {
+        font-size: 2rem;
+    }
+    
+    .hero-stats {
+        flex-direction: column;
+        gap: 16px;
+    }
+    
+    .section-header {
+        margin-bottom: 40px;
+    }
+    
+    .feature-card {
+        margin-bottom: 24px;
+    }
+    
+    .phone-mockup {
+        margin: 0 -10px;
+    }
+    
+    .phone-mockup img {
+        max-width: 180px;
+    }
+    
+    .app-buttons {
+        flex-direction: column;
+    }
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <span class="badge bg-primary-light text-primary-dark mb-3">Now in Vijayawada & Hyderabad</span>
+                <h1>Share Your EV Charger, Earn Money</h1>
+                <p class="lead mb-4">VoltGrid makes it easy for EV owners to share private charging stations when not in use. Earn extra income while giving other EV drivers more convenient charging slots.</p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus-fill"></i>
+                        Create Account
+                    </a>
+                    <a href="#how-it-works" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        How It Works
+                    </a>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">1,500+</span>
+                        <span class="stat-text">Active Users</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">850+</span>
+                        <span class="stat-text">Charging Stations</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">12,000+</span>
+                        <span class="stat-text">Completed Charges</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-image-container">
+                <img src="{{ url_for('static', filename='images/hero-image.svg') }}" alt="EV Charging Station" class="hero-image">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Section (Moved up) -->
+<section class="map-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Find Charging Stations Near You</h2>
+            <p>Preview our interactive map with available charging stations across Vijayawada & Hyderabad.</p>
+        </div>
+        
+       <div class="map-container mb-4" id="map"></div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features" id="features">
+    <div class="features-bg">
+        <svg class="features-bolt" style="width: 180px; height: 180px; top: 15%; left: 5%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-primary)"/>
+        </svg>
+        <svg class="features-bolt" style="width: 150px; height: 150px; bottom: 20%; right: 8%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-gray-800)"/>
+        </svg>
+        <svg class="features-bolt" style="width: 130px; height: 130px; top: 45%; right: 12%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-primary)"/>
+        </svg>
+        <svg class="features-bolt" style="width: 200px; height: 200px; bottom: 10%; left: 15%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-gray-300)"/>
+        </svg>
+    </div>
+    <div class="container">
+        <div class="section-header">
+            <h2>Key Features</h2>
+            <p>VoltGrid makes it easy to share and discover EV charging stations.</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 bg-primary text-white p-4 d-flex flex-column justify-content-center align-items-center">
+                                <i class="bi bi-map-fill display-2 mb-3"></i>
+                                <h3 class="h4 text-center mb-0">Find Charging Stations</h3>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <p class="mb-0">Find nearby charging stations on our interactive map. Filter by connector type, power output, and availability.</p>
+                                <div class="mt-3 d-flex gap-2">
+                                    <span class="badge bg-light text-primary">Map View</span>
+                                    <span class="badge bg-light text-primary">Filter Controls</span>
+                                    <span class="badge bg-light text-primary">Route Planning</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 bg-gray-300 text-dark p-4 d-flex flex-column justify-content-center align-items-center" style="background-color: var(--cs-gray-300);">
+                                <i class="bi bi-cash-coin display-2 mb-3"></i>
+                                <h3 class="h4 text-center mb-0">Earn Money</h3>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <p class="mb-0">Set your own pricing and availability. Put your charger to work whenever you are not using it.</p>
+                                <div class="mt-3 d-flex gap-2">
+                                    <span class="badge bg-light text-dark">Flexible Pricing</span>
+                                    <span class="badge bg-light text-dark">Automated Payouts</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 bg-primary-dark text-white p-4 d-flex flex-column justify-content-center align-items-center" style="background-color: var(--cs-primary-dark);">
+                                <i class="bi bi-calendar-check-fill display-2 mb-3"></i>
+                                <h3 class="h4 text-center mb-0">Easy Booking</h3>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <p class="mb-0">Book your charging slot in advance and guarantee an open bay when you need it. Get notifications about your booking.</p>
+                                <div class="mt-3 d-flex gap-2">
+                                    <span class="badge bg-light text-primary-dark">Calendar Sync</span>
+                                    <span class="badge bg-light text-primary-dark">Notifications</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 bg-gray-800 text-white p-4 d-flex flex-column justify-content-center align-items-center" style="background-color: var(--cs-gray-800);">
+                                <i class="bi bi-shield-check display-2 mb-3"></i>
+                                <h3 class="h4 text-center mb-0">Secure Payments</h3>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <p class="mb-0">Verified drivers, secure payments, and reliable reviews keep every session smooth.</p>
+                                <div class="mt-3 d-flex gap-2">
+                                    <span class="badge bg-light text-gray-800" style="color: var(--cs-gray-800) !important;">Encrypted Payments</span>
+                                    <span class="badge bg-light text-gray-800" style="color: var(--cs-gray-800) !important;">Verification</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 bg-gray-300 text-dark p-4 d-flex flex-column justify-content-center align-items-center" style="background-color: var(--cs-gray-300);">
+                                <i class="bi bi-star-fill display-2 mb-3"></i>
+                                <h3 class="h4 text-center mb-0">Reviews</h3>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <p class="mb-0">Share your experience and read reviews from other drivers to find the best stations nearby.</p>
+                                <div class="mt-3 d-flex gap-2">
+                                    <span class="badge bg-light text-dark">Rating System</span>
+                                    <span class="badge bg-light text-dark">Comments</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="row g-0 h-100">
+                            <div class="col-md-4 bg-primary-light text-dark p-4 d-flex flex-column justify-content-center align-items-center" style="background-color: var(--cs-primary-light);">
+                                <i class="bi bi-graph-up-arrow display-2 mb-3"></i>
+                                <h3 class="h4 text-center mb-0">Analytics</h3>
+                            </div>
+                            <div class="col-md-8 p-4">
+                                <p class="mb-0">Track your earnings and station utilization analytics directly inside the app.</p>
+                                <div class="mt-3 d-flex gap-2">
+                                    <span class="badge bg-light text-primary">Earnings Reports</span>
+                                    <span class="badge bg-light text-primary">Usage Patterns</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works" id="how-it-works">
+    <div class="how-it-works-bg">
+        <svg class="how-it-works-bolt" style="width: 200px; height: 200px; top: 10%; right: 5%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-primary)"/>
+        </svg>
+        <svg class="how-it-works-bolt" style="width: 180px; height: 180px; bottom: 15%; left: 8%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-gray-800)"/>
+        </svg>
+        <svg class="how-it-works-bolt" style="width: 120px; height: 120px; top: 40%; left: 15%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-primary)"/>
+        </svg>
+        <svg class="how-it-works-bolt" style="width: 150px; height: 150px; bottom: 25%; right: 10%;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 21l-1-8.4h-3.5l7-12.6 1 8.4h3.5l-7 12.6z" fill="var(--cs-gray-800)"/>
+        </svg>
+    </div>
+    <div class="container">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>VoltGrid is built to be simple and intuitive for both charger hosts and EV drivers</p>
+        </div>
+        
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header p-3 bg-primary text-white" style="background-color: var(--cs-primary) !important; border-radius: var(--cs-border-radius) var(--cs-border-radius) 0 0;">
+                        <h3 class="h4 m-0 d-flex align-items-center">
+                            <i class="bi bi-plug-fill me-2"></i>
+                            For Charger Hosts
+                        </h3>
+                    </div>
+                    <div class="card-body p-3">
+                        <!-- Vertical progress tracker -->
+                        <div class="position-relative">
+                            <!-- Vertical line -->
+                            <div class="position-absolute" style="top: 0; bottom: 0; left: 15px; width: 2px; background-color: var(--cs-primary-light);"></div>
+                            
+                            <!-- Step 1 -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle bg-primary text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-primary) !important;">1</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Add Your Charging Station</h5>
+                                    <p class="mb-0 small">Register connector type, power output, and location</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 2 -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle bg-primary text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-primary) !important;">2</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Set Availability</h5>
+                                    <p class="mb-0 small">Control when others can book your charger</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 3 -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle bg-primary text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-primary) !important;">3</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Approve Bookings</h5>
+                                    <p class="mb-0 small">Review and accept bookings on your charger</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 4 -->
+                            <div class="d-flex align-items-start position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle bg-primary text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-primary) !important;">4</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Get Paid</h5>
+                                    <p class="mb-0 small">Receive payouts directly to your account every month</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header p-3 text-white" style="background-color: var(--cs-gray-800) !important; border-radius: var(--cs-border-radius) var(--cs-border-radius) 0 0;">
+                        <h3 class="h4 m-0 d-flex align-items-center">
+                            <i class="bi bi-ev-station-fill me-2"></i>
+                            For EV Drivers
+                        </h3>
+                    </div>
+                    <div class="card-body p-3">
+                        <!-- Vertical progress tracker -->
+                        <div class="position-relative">
+                            <!-- Vertical line -->
+                            <div class="position-absolute" style="top: 0; bottom: 0; left: 15px; width: 2px; background-color: var(--cs-gray-300);"></div>
+                            
+                            <!-- Step 1 -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-gray-800) !important;">1</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Create Account</h5>
+                                    <p class="mb-0 small">Sign up and add a payment method for fast, easy checkout</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 2 -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-gray-800) !important;">2</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Find Charging Stations</h5>
+                                    <p class="mb-0 small">Search for available charging stations nearby or along your route</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 3 -->
+                            <div class="d-flex align-items-start mb-3 position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-gray-800) !important;">3</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Book a Slot</h5>
+                                    <p class="mb-0 small">Reserve your charging slot in a few clicks and guarantee an open bay</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Step 4 -->
+                            <div class="d-flex align-items-start position-relative">
+                                <div class="d-flex justify-content-center align-items-center rounded-circle text-white" style="width: 32px; height: 32px; z-index: 2; flex-shrink: 0; background-color: var(--cs-gray-800) !important;">4</div>
+                                <div class="ms-3 p-2">
+                                    <h5 class="h6 fw-bold mb-1">Charge & Pay</h5>
+                                    <p class="mb-0 small">Plug in and pay automatically once charging finishes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- App Screenshots -->
+<section class="app-screens">
+    <div class="container">
+        <div class="section-header">
+            <h2>VoltGrid App</h2>
+            <p>Manage your charging stations and bookings right from your phone</p>
+        </div>
+        
+        <div class="text-center mt-5">
+            <div class="phone-mockup float-screen">
+                <div class="p-4 text-center text-secondary small">VoltGrid App Preview</div>
+            </div>
+            <div class="phone-mockup float-screen float-screen-delayed">
+                <div class="p-4 text-center text-secondary small">VoltGrid App Preview</div>
+            </div>
+            <div class="phone-mockup float-screen">
+                <div class="p-4 text-center text-secondary small">VoltGrid App Preview</div>
+            </div>
+        </div>
+        
+        <div class="app-buttons mt-5">
+            <a href="https://apps.apple.com" class="app-button">
+                <i class="bi bi-apple"></i>
+                <div class="app-btn-text">
+                    <span class="big-text">App Store</span>
+                </div>
+            </a>
+            <a href="https://play.google.com" class="app-button">
+                <i class="bi bi-google-play"></i>
+                <div class="app-btn-text">
+                    <span class="big-text">Google Play</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+
+<style>
+  #map.map-container { min-height: 500px; height: 500px; width: 100%; position: relative; z-index: 1; }
+</style>
+
+<script id="voltgrid-rebuilt-map">
+(function () {
+  function initVoltGridMap() {
+    const mapEl = document.getElementById("map");
+    if (!mapEl) return;
+    if (typeof L === "undefined") {
+      mapEl.innerHTML = '<div class="d-flex align-items-center justify-content-center h-100 text-muted p-4">Map library failed to load. Check CDN access in DevTools Network.</div>';
+      return;
+    }
+    if (mapEl._leaflet_id) return;
+
+    const map = L.map(mapEl, {
+      zoomControl: true,
+      dragging: true,
+      scrollWheelZoom: true
+    }).setView([17.02, 79.55], 7);
+
+    window.map = map;
+
+    const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    });
+    const carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap &copy; CARTO"
+    });
+
+    let tileErrors = 0;
+    osm.on("tileerror", () => {
+      tileErrors += 1;
+      if (tileErrors >= 3 && !map.hasLayer(carto)) {
+        map.removeLayer(osm);
+        carto.addTo(map);
+      }
+    });
+    osm.addTo(map);
+
+    const stations = [
+      { name: "MG Road Fast Hub", city: "Labbipet, Vijayawada, AP", lat: 16.5062, lng: 80.6480, type: "CCS", power: 60, price: 18, available: true },
+      { name: "Benz Circle Plaza Charger", city: "Benz Circle, Vijayawada, AP", lat: 16.4971, lng: 80.6540, type: "Type 2", power: 22, price: 14, available: true },
+      { name: "Gannavaram Airport EV Bay", city: "Gannavaram, Vijayawada, AP", lat: 16.5304, lng: 80.7968, type: "CCS", power: 60, price: 19, available: true },
+      { name: "Guntur Bypass FastCharge", city: "Auto Nagar, Guntur, AP", lat: 16.3067, lng: 80.4365, type: "CCS", power: 50, price: 17, available: false },
+      { name: "Nandigama Highway Hub", city: "NH-65, Nandigama, AP", lat: 16.7745, lng: 80.2856, type: "CCS", power: 60, price: 18, available: true },
+      { name: "Kodad Express Charger", city: "NH-65, Kodad, TS", lat: 16.9980, lng: 79.9616, type: "CCS", power: 120, price: 20, available: true },
+      { name: "Suryapet EV Oasis", city: "NH-65, Suryapet, TS", lat: 17.1405, lng: 79.6200, type: "CCS", power: 60, price: 18, available: true },
+      { name: "Choutuppal Highway Station", city: "NH-65, Choutuppal, TS", lat: 17.2519, lng: 78.8981, type: "Type 2", power: 30, price: 16, available: false },
+      { name: "HITEC City Tech Hub", city: "Madhapur, Hyderabad, TS", lat: 17.4435, lng: 78.3772, type: "CCS", power: 120, price: 20, available: true },
+      { name: "Banjara Hills EV Bay", city: "Road No. 12, Hyderabad, TS", lat: 17.4156, lng: 78.4347, type: "Type 2", power: 30, price: 16, available: false },
+      { name: "Secunderabad Junction Hub", city: "SD Road, Secunderabad, TS", lat: 17.4399, lng: 78.4983, type: "CCS", power: 60, price: 18, available: true },
+      { name: "Shamshabad Airport EV Dock", city: "RGIA, Hyderabad, TS", lat: 17.2403, lng: 78.4294, type: "CCS", power: 120, price: 21, available: true }
+    ];
+
+    const cluster = typeof L.markerClusterGroup === "function" ? L.markerClusterGroup() : L.layerGroup();
+    stations.forEach((st) => {
+      const icon = L.divIcon({
+        className: "",
+        html: `<div class="ev-pin ${st.available ? "" : "busy"}"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+      const marker = L.marker([st.lat, st.lng], { icon }).bindPopup(
+        `<strong>${st.name}</strong><br>${st.city}<br>${st.power} kW ${st.type} ? ?${st.price}/kWh`
+      );
+      cluster.addLayer(marker);
+    });
+    map.addLayer(cluster);
+
+    const bounds = L.latLngBounds(stations.map((s) => [s.lat, s.lng]));
+    map.fitBounds(bounds.pad(0.25));
+    setTimeout(() => map.invalidateSize(), 200);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initVoltGridMap);
+  } else {
+    initVoltGridMap();
+  }
+})();
+</script>
+{% endblock %}
